@@ -1,0 +1,65 @@
+name: Build CineBox (Android APK & iOS/tvOS IPA)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -q -o CineBox-MultiPlatform.zip -d src
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build Android & TV APK
+        working-directory: src/android
+        run: |
+          gradle assembleRelease assembleDebug --no-daemon --stacktrace
+          mkdir -p dist
+          if [ -f app/build/outputs/apk/release/app-release.apk ]; then
+            cp app/build/outputs/apk/release/app-release.apk dist/CineBox-Android-TV.apk
+          else
+            cp app/build/outputs/apk/debug/app-debug.apk dist/CineBox-Android-TV.apk
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineBox-Android-TV-APK
+          path: src/android/dist/CineBox-Android-TV.apk
+          retention-days: 30
+
+  build-apple:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -q -o CineBox-MultiPlatform.zip -d src
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Build iOS & tvOS IPA
+        working-directory: src/apple
+        run: |
+          xcodegen generate
+          xcodebuild -project CineBox.xcodeproj -scheme CineBox-iOS -configuration Release -sdk iphoneos -derivedDataPath build_ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          mkdir -p dist/ios/Payload
+          cp -r build_ios/Build/Products/Release-iphoneos/CineBox-iOS.app dist/ios/Payload/
+          cd dist/ios && zip -r ../CineBox-iOS.ipa Payload
+          cd ../..
+          xcodebuild -project CineBox.xcodeproj -scheme CineBox-tvOS -configuration Release -sdk appletvos -derivedDataPath build_tvos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          mkdir -p dist/tvos/Payload
+          cp -r build_tvos/Build/Products/Release-appletvos/CineBox-tvOS.app dist/tvos/Payload/
+          cd dist/tvos && zip -r ../CineBox-tvOS.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CineBox-Apple-IPA
+          path: |
+            src/apple/dist/CineBox-iOS.ipa
+            src/apple/dist/CineBox-tvOS.ipa
+          retention-days: 30
