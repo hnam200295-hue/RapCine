@@ -47,14 +47,14 @@ jobs:
         working-directory: src/apple
         run: |
           xcodegen generate
-          xcodebuild -project CineBox.xcodeproj -scheme CineBox-iOS -configuration Release -sdk iphoneos -derivedDataPath build_ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          xcodebuild -project CineBox.xcodeproj -scheme CineBox_iOS -configuration Release -sdk iphoneos -derivedDataPath build_ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
           mkdir -p dist/ios/Payload
-          cp -r build_ios/Build/Products/Release-iphoneos/CineBox-iOS.app dist/ios/Payload/
+          cp -r build_ios/Build/Products/Release-iphoneos/CineBox_iOS.app dist/ios/Payload/
           cd dist/ios && zip -r ../CineBox-iOS.ipa Payload
           cd ../..
-          xcodebuild -project CineBox.xcodeproj -scheme CineBox-tvOS -configuration Release -sdk appletvos -derivedDataPath build_tvos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
+          xcodebuild -project CineBox.xcodeproj -scheme CineBox_tvOS -configuration Release -sdk appletvos -derivedDataPath build_tvos CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGNING_IDENTITY="" build
           mkdir -p dist/tvos/Payload
-          cp -r build_tvos/Build/Products/Release-appletvos/CineBox-tvOS.app dist/tvos/Payload/
+          cp -r build_tvos/Build/Products/Release-appletvos/CineBox_tvOS.app dist/tvos/Payload/
           cd dist/tvos && zip -r ../CineBox-tvOS.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
